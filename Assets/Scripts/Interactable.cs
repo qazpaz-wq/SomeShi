@@ -17,6 +17,10 @@ public class Interactable : MonoBehaviour
                 changeColor();
                 break;
 
+            case "Dialogue":
+                GetComponent<Dialogues>().StartDialogue();
+                break;
+
         }
         
     }

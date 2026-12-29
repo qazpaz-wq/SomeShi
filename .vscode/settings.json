@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "SomeShi.slnx",
+    "dotnet.defaultSolution": "RandomUnityProject.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }

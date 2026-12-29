@@ -9,7 +9,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private RectTransform CenterDot;
     [SerializeField] private GameObject Camera;
     [SerializeField] private GameObject PauseMenu;
-    [SerializeField] private GameObject Etxt;
+    [SerializeField] private GameObject SensSlider;
 
     private InputAction moveI;
     private InputAction jumpI;
@@ -224,6 +224,7 @@ public class PlayerController : MonoBehaviour
                         Cursor.lockState = CursorLockMode.Locked;
                         Cursor.visible = false;
                         Time.timeScale = 1f;
+                        MouseSens = 2 * SensSlider.GetComponent<Slider>().value;
                         break;
 
                 }

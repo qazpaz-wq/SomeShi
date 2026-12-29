@@ -304,7 +304,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 66
+    y: 0
     width: 1710
     height: 36
   m_SerializedDataModeController:
@@ -585,8 +585,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Scene\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 256.5
-    y: 102
+    x: 257.5
+    y: 24
     width: 1049
     height: 626.5
   m_SerializedDataModeController:
@@ -1079,7 +1079,7 @@ MonoBehaviour:
   m_Position:
     m_Target: {x: 483, y: 37.162003, z: 409.99}
     speed: 2
-    m_Value: {x: 483.00003, y: 37.162006, z: 409.99}
+    m_Value: {x: 483, y: 37.162003, z: 409.99}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1128,11 +1128,11 @@ MonoBehaviour:
   m_Rotation:
     m_Target: {x: 0.45392495, y: -0.38077837, z: 0.22331004, w: 0.7740206}
     speed: 2
-    m_Value: {x: 0.4539215, y: -0.38077548, z: 0.22330834, w: 0.7740147}
+    m_Value: {x: -0.45392495, y: 0.38077837, z: -0.22331004, w: -0.7740206}
   m_Size:
     m_Target: 37.14279
     speed: 2
-    m_Value: 35.594433
+    m_Value: 37.14279
   m_Ortho:
     m_Target: 0
     speed: 2
@@ -1195,7 +1195,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 754.5
+    y: 676.5
     width: 1306.5
     height: 311.5
   m_SerializedDataModeController:
@@ -1353,8 +1353,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Inspector\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 1307.5
-    y: 102
+    x: 1308.5
+    y: 24
     width: 401.5
     height: 964
   m_SerializedDataModeController:
@@ -1427,7 +1427,7 @@ MonoBehaviour:
   m_LockTracker:
     m_IsLocked: 0
   m_LastSelectedObjectID:
-    m_rawData: 135239930241861
+    m_rawData: 0
 --- !u!114 &18
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -1649,10 +1649,7 @@ MonoBehaviour:
       m_rawData: 5497558161030
     m_ExpandedIDs:
     - m_rawData: 0
-    - m_rawData: 6442450943
-    - m_rawData: 1099511649718
-    - m_rawData: 5497558161025
-    - m_rawData: 5497558161029
+    - m_rawData: 1099511649584
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1686,9 +1683,7 @@ MonoBehaviour:
       m_rawData: 0
     m_ExpandedIDs:
     - m_rawData: 0
-    - m_rawData: 6442450943
-    - m_rawData: 1099511649718
-    - m_rawData: 5497558161025
+    - m_rawData: 1099511649584
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1776,7 +1771,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 102
+    y: 24
     width: 255.5
     height: 626.5
   m_SerializedDataModeController:
