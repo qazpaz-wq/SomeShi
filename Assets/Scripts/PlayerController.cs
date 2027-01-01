@@ -1,37 +1,33 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using System;
 
 public class PlayerController : MonoBehaviour
 {
     
     [SerializeField] private InputActionAsset PlayerControls;
     [SerializeField] private RectTransform CenterDot;
-    [SerializeField] private GameObject Camera;
-    [SerializeField] private GameObject PauseMenu;
-    [SerializeField] private GameObject SensSlider;
+    [SerializeField] private GameObject Camera, PauseMenu, SensSlider;
+    [SerializeField] private int CurrentItem;
+    [SerializeField] public int CurrentItemID;
+    [SerializeField] public int[] QuickInventory = new int[9];
+    [SerializeField] private ItemBarController ItemBarController;
+    [SerializeField] private GameObject item;
+    [SerializeField] private Sprite[] Icons;
 
-    private InputAction moveI;
-    private InputAction jumpI;
-    private InputAction interactI;
-    private InputAction viewI;
-    private InputAction pauseI;
-    private InputAction sprintI;
+    private InputAction moveI, jumpI, interactI, viewI, pauseI, sprintI, itemChangeI;
 
-    private Animator dotAnim;
-    private Animator PlayerAnim;
+    private Animator dotAnim, PlayerAnim;
 
     private Rigidbody rb;
     
     private Interactable currentInteractable;
-    private Vector2 moveDir;
-    private Vector2 mouseDelta;
-    private float pitch;
-    private float yaw;
-    private float isJump;
-    private float isInter;
-    private float isPause;
-    private float isSprint;
+    private Vector2 moveDir, mouseDelta;
+
+    private float pitch, yaw, isJump, isSprint, MoveSpeed, isInteract;
+    private bool isGround, haveInter;
+    public bool isPaused;
 
     [Range(0, 3000)]
     [SerializeField] private float WalkSpeed;
@@ -51,25 +47,19 @@ public class PlayerController : MonoBehaviour
     [Range(0.1f, 2f)] 
     [SerializeField] private float interactionDistance;
 
-    private bool isGround;
-    private bool haveInter;
-    private bool interactedThisClick;
-    private bool pauseThisClick;
-    private bool isPaused;
-    
-
-    private float MoveSpeed;
-
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+
+    void Awake()
     {
+
         moveI = PlayerControls.FindActionMap("Player").FindAction("Move");
         jumpI = PlayerControls.FindActionMap("Player").FindAction("Jump");
         viewI = PlayerControls.FindActionMap("Player").FindAction("Look");
         pauseI = PlayerControls.FindActionMap("Player").FindAction("Pause");
         sprintI = PlayerControls.FindActionMap("Player").FindAction("Sprint");
-
+        itemChangeI = PlayerControls.FindActionMap("Player").FindAction("ItemChange");
         interactI = PlayerControls.FindActionMap("Player").FindAction("Interact");
+        
         rb = GetComponent<Rigidbody>();
         PlayerAnim = GetComponent<Animator>();
 
@@ -79,46 +69,62 @@ public class PlayerController : MonoBehaviour
         Cursor.visible = false;
 
         dotAnim = CenterDot.gameObject.GetComponent<Animator>();
+
+        OnItemChange(new InputAction.CallbackContext());
+
+    } 
+
+    void OnEnable()
+    {
+        PlayerControls.FindActionMap("Player").Enable();
+
+        itemChangeI.performed += OnItemChange;
+        pauseI.performed += OnPause;
+        interactI.performed += OnInteract;
+        jumpI.performed += OnJump;
+
+    }
+
+    void OnDisable()
+    {
+        itemChangeI.performed -= OnItemChange;
+        pauseI.performed -= OnPause;
+        interactI.performed -= OnInteract;
+        jumpI.performed -= OnJump;
+        PlayerAnim.SetBool("isWalk", false);
+
+
+        PlayerControls.FindActionMap("Player").Disable();
     }
 
     // Update is called once per frame
     void Update()
     {
-
+      
+        if (isPaused) return;
         LoadInputs();
-
-        Pause();
-
-        if (!isPaused){
-
-            CheckInteractions();
-            Interact();
-        
-            HandleLook();
-
-        }
-
+        HandleLook();
         LogEverything();
-        
+
     }
 
     void FixedUpdate()
     {
-        
-        Movement();
-        HandleJumping();
 
+        if (isPaused) return;
+        CheckInteractions();
+        Movement();
+        
     }
 
     private void LoadInputs()
     {
-        
+
+        if (isPaused) return;
         mouseDelta = viewI.ReadValue<Vector2>();
         moveDir = moveI.ReadValue<Vector2>();
-        isJump = jumpI.ReadValue<float>();
-        isInter = interactI.ReadValue<float>();
-        isPause = pauseI.ReadValue<float>();
         isSprint = sprintI.ReadValue<float>();
+        isInteract = interactI.ReadValue<float>();
 
     }
 
@@ -126,7 +132,6 @@ public class PlayerController : MonoBehaviour
     {
         switch (isSprint)
         {
-
             case 0:
                 MoveSpeed = WalkSpeed;
                 break;
@@ -147,10 +152,10 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    private void HandleJumping()
+    private void OnJump(InputAction.CallbackContext context)
     {
-        
-        if (isJump == 1 && isGround) {
+        if (isPaused) return;
+        if (isGround) {
             rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
             rb.AddForce(0f, JumpForce, 0f, ForceMode.Impulse);
         }
@@ -159,7 +164,6 @@ public class PlayerController : MonoBehaviour
 
     private void HandleLook()
     {
-
         yaw += mouseDelta.x * MouseSens;
         pitch = Mathf.Clamp(pitch - mouseDelta.y * MouseSens, -maxPitch, maxPitch);
 
@@ -170,7 +174,7 @@ public class PlayerController : MonoBehaviour
 
     private void CheckInteractions()
     {
-
+        if (isPaused) return;
         RaycastHit hit;
         Ray ray = Camera.GetComponent<Camera>().ScreenPointToRay(CenterDot.position);
         
@@ -189,60 +193,66 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    private void Interact()
+    private void OnInteract(InputAction.CallbackContext context)
     {
-        
-        if (haveInter && isInter == 1f){
-            if(!interactedThisClick) {
-                currentInteractable.interaction();
-                interactedThisClick = true;
-            }
-        }
-        else interactedThisClick = false;
-        
+        if (isPaused || currentInteractable == null) return;
+
+        //if (currentInteractable.gameObject.GetComponent<Dialogues>() != null)
+          //  Camera.transform.LookAt(currentInteractable.gameObject.transform);
+
+        currentInteractable.interaction();
     }
 
-    private void Pause()
+    private void OnPause(InputAction.CallbackContext context)
     {
-        if(isPause == 1f) {
+        isPaused = !isPaused;
+        PauseMenu.SetActive(isPaused);
 
-            if(!pauseThisClick){
-
-                isPaused = !isPaused;
-                pauseThisClick = true;
-                PauseMenu.SetActive(isPaused);
-                switch (isPaused)
-                {
-
-                    case true:
-                        Cursor.lockState = CursorLockMode.None;
-                        Cursor.visible = true;
-                        Time.timeScale = 0f;
-                        break;
-
-                    case false:
-                        Cursor.lockState = CursorLockMode.Locked;
-                        Cursor.visible = false;
-                        Time.timeScale = 1f;
-                        MouseSens = 2 * SensSlider.GetComponent<Slider>().value;
-                        break;
-
-                }
-
-            }
-
+        if (isPaused)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            Time.timeScale = 0f;
         }
-
-        else pauseThisClick = false;
+        else
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            Time.timeScale = 1f;
+            MouseSens = 2 * SensSlider.GetComponent<Slider>().value;
+        }
     }
 
     private void LogEverything()
     {
 
-        Debug.Log($"Move = ({Mathf.Round(moveDir.x * 10f) * 0.1f}, {Mathf.Round(moveDir.y * 10f) * 0.1f}) Jump = ({isJump}) Interact = ({isInter}) isGround = ({isGround}) Mouse = ({Mathf.Round(mouseDelta.x * 10f) * 0.1f}, {Mathf.Round(mouseDelta.y * 10f) * 0.1f}) AI = ({haveInter}) currentInt = ({currentInteractable})");
+        //Debug.Log($"Move = ({Mathf.Round(moveDir.x * 10f) * 0.1f}, {Mathf.Round(moveDir.y * 10f) * 0.1f}) isGround = ({isGround}) Mouse = ({Mathf.Round(mouseDelta.x * 10f) * 0.1f}, {Mathf.Round(mouseDelta.y * 10f) * 0.1f}) AI = ({haveInter}) currentInt = ({currentInteractable}) I = ({isInteract})");
     
     }
+
+    private void OnItemChange(InputAction.CallbackContext context)
+    {
+        if (isPaused) context = new InputAction.CallbackContext();
+
+        float direction = context.ReadValue<float>();
+        CurrentItem += (int)direction;
+
+        CurrentItem = (CurrentItem + QuickInventory.Length) % QuickInventory.Length;
+
+        CurrentItemID = QuickInventory[CurrentItem];
+
+        ItemBarController.UpdateBar(QuickInventory, CurrentItem);
+
+        item.GetComponent<SpriteRenderer>().sprite = Icons[CurrentItemID];
+    }
     
+    public void AddItem(int ItemID)
+    {
+        CurrentItem = Array.IndexOf(QuickInventory, 0);
+        QuickInventory[Array.IndexOf(QuickInventory, 0)] = ItemID;
+        OnItemChange(new InputAction.CallbackContext());
+    }
+
     private void OnCollisionEnter(Collision col)
     {
         if (col.gameObject.tag == "Ground") isGround = true;
